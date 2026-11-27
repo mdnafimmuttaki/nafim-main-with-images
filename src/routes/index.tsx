@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { getPublicContent } from "@/lib/content.functions";
-import { createPersonJsonLd, mergeData, type SiteData } from "@/lib/content";
+import { createPersonJsonLd, getActiveSeoImages, mergeData, type SiteData } from "@/lib/content";
 import { useSiteContent } from "@/lib/use-site-content";
 import { Portfolio } from "@/components/portfolio/Portfolio";
 
@@ -15,7 +15,8 @@ export const Route = createFileRoute("/")({
     const title = seo.metaTitle || seo.title || `${name} — Portfolio`;
     const description = seo.metaDescription || seo.description || d.profile.bio;
     const [first, ...rest] = name.split(" ");
-    const img = seo.ogImage && /^https:/.test(seo.ogImage) ? seo.ogImage : "";
+    const primaryPhoto = getActiveSeoImages(d)[0];
+    const img = primaryPhoto?.src.startsWith("https://") ? primaryPhoto.src : "";
     const person = createPersonJsonLd(d);
     const site = { "@context": "https://schema.org", "@type": "WebSite", name, alternateName: seo.alternateNames, url };
     const personJsonLd = JSON.stringify(person).replace(/</g, "\\u003c");

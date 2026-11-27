@@ -711,6 +711,29 @@ export function getPrimarySeoImage(data: SiteData): SeoImage | undefined {
   return getPublicSeoImages(data).find((image) => image.isPrimary);
 }
 
+export function getActiveSeoImages(data: SiteData): SeoImage[] {
+  const visibleImages = getPublicSeoImages(data);
+  const primary = visibleImages.find((image) => image.isPrimary);
+  if (primary) return [primary, ...visibleImages.filter((image) => image.id !== primary.id)];
+  if (visibleImages.length > 0) return visibleImages;
+
+  const fallbackSrc = [data.profile.avatarUrl, data.seo.ogImage].find(isHttpUrl);
+  if (!fallbackSrc) return [];
+  return [{
+    id: "profile-photo-fallback",
+    src: fallbackSrc,
+    alt: "Md. Nafim Muttaki — Developer & Designer",
+    title: "Md. Nafim Muttaki portrait",
+    caption: "Portrait of Md. Nafim Muttaki",
+    filename: "md-nafim-muttaki-1.webp",
+    storagePath: "",
+    width: 1200,
+    height: 1200,
+    isPrimary: true,
+    visible: true,
+  }];
+}
+
 export function isGoogleVerificationFilename(fileName: string) {
   return /^google[a-zA-Z0-9_-]+\.html$/.test(fileName);
 }
@@ -731,7 +754,8 @@ export function isJsonLdOverrideValid(value: string) {
 
 export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
   const { seo } = data;
-  const name = textValue(seo.fullName) || textValue(data.profile.name) || "Portfolio owner";
+  const name = "Md. Nafim Muttaki";
+  const alternateName = ["naphium", "n a f i m"];
   const url = textValue(seo.siteUrl) || textValue(data.profile.siteUrl);
   const sameAs = [...new Set([
     ...data.links.map((link) => link.url),
@@ -741,14 +765,7 @@ export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
   const address: Record<string, string> = { "@type": "PostalAddress" };
   if (seo.locality) address["addressLocality"] = seo.locality;
   if (seo.country) address["addressCountry"] = seo.country;
-  const publicImages = getPublicSeoImages(data);
-  const primaryImage = getPrimarySeoImage(data);
-  const imageUrls = publicImages.map((photo) => photo.src).filter(isHttpUrl);
-  const image: string | string[] | undefined = primaryImage
-    ? primaryImage.src
-    : imageUrls.length > 1
-      ? imageUrls
-      : imageUrls[0] || (isHttpUrl(textValue(seo.ogImage)) ? textValue(seo.ogImage) : undefined);
+  const imageUrls = getActiveSeoImages(data).map((photo) => photo.src);
   const knowsAbout = [...new Set([
     ...seo.keywords,
     ...seo.knowsAbout,
@@ -762,10 +779,10 @@ export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
     "@context": "https://schema.org",
     "@type": "Person",
     name,
-    alternateName: seo.alternateNames,
+    alternateName,
     url,
     description: seo.metaDescription,
-    ...(image ? { image } : {}),
+    image: imageUrls,
     ...(email ? { email: `mailto:${email}` } : {}),
     ...(seo.jobTitle ? { jobTitle: seo.jobTitle } : {}),
     ...(seo.affiliation ? { affiliation: { "@type": "Organization", name: seo.affiliation } } : {}),
@@ -781,7 +798,15 @@ export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
     memberOf: seo.memberOf.map((item) => ({ "@type": "Organization", name: item })),
   };
   const override = parseJsonLdOverride(seo.customJsonLdOverride);
-  return override ? { ...person, ...override } : person;
+  return override ? {
+    ...person,
+    ...override,
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name,
+    alternateName,
+    image: imageUrls,
+  } : person;
 }
 
 function isHttpUrl(value: string) {

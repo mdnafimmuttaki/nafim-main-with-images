@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createPersonJsonLd, isGoogleVerificationFilename, isJsonLdOverrideValid, mergeData, TAB_IDS } from "@/lib/content";
+import { createPersonJsonLd, getActiveSeoImages, isGoogleVerificationFilename, isJsonLdOverrideValid, mergeData, TAB_IDS } from "@/lib/content";
 import { signToken, verifyToken, passwordMatches } from "@/lib/admin-token";
 import { pushHistory, undoHistory, redoHistory, HISTORY_LIMIT, type HistoryState } from "@/hooks/use-history-state";
+import { buildImageSitemap } from "@/lib/sitemap";
 
 describe("mergeData", () => {
   it("fills every one of the 16 tabs for an empty document", () => {
@@ -49,12 +50,46 @@ describe("mergeData", () => {
     const d = mergeData({ seo: { fullName: "Nafim Muttaki", jobTitle: "Developer", affiliation: "Rajshahi College", locality: "Rajshahi", country: "Bangladesh", keywords: ["TypeScript"], sameAsLinks: ["https://github.com/naphium"], customJsonLdOverride: '{"identifier":"profile-1"}' } });
     const schema = createPersonJsonLd(d);
     expect(schema["@type"]).toBe("Person");
-    expect(schema["name"]).toBe("Nafim Muttaki");
+    expect(schema["name"]).toBe("Md. Nafim Muttaki");
     expect(schema["jobTitle"]).toBe("Developer");
     expect(schema["affiliation"]).toEqual({ "@type": "Organization", name: "Rajshahi College" });
     expect(schema["knowsAbout"]).toContain("TypeScript");
     expect(schema["sameAs"]).toContain("https://github.com/naphium");
     expect(schema["identifier"]).toBe("profile-1");
+  });
+
+  it("uses the requested Person identity and only visible active photos in JSON-LD and the image sitemap", () => {
+    const primary = "https://images.example.test/md-nafim-muttaki-1.webp";
+    const extra = "https://images.example.test/md-nafim-muttaki-2.webp";
+    const hidden = "https://images.example.test/md-nafim-muttaki-hidden.webp";
+    const d = mergeData({
+      profile: { avatarUrl: "https://images.example.test/old-avatar.png" },
+      seo: { fullName: "Different name", alternateNames: ["old-handle"], customJsonLdOverride: '{"image":["https://images.example.test/override.webp"]}' },
+      seoImages: [
+        { id: "extra", src: extra, title: "Second portrait", visible: true },
+        { id: "primary", src: primary, title: "Primary portrait", isPrimary: true, visible: true },
+        { id: "hidden", src: hidden, title: "Hidden portrait", visible: false },
+      ],
+    });
+    const schema = createPersonJsonLd(d);
+    const images = getActiveSeoImages(d);
+    const sitemap = buildImageSitemap("https://nafim.vercel.app", images);
+
+    expect(schema["name"]).toBe("Md. Nafim Muttaki");
+    expect(schema["alternateName"]).toEqual(["naphium", "n a f i m"]);
+    expect(schema["image"]).toEqual([primary, extra]);
+    expect((sitemap.match(/<image:image>/g) ?? [])).toHaveLength(2);
+    expect(sitemap).toContain(primary);
+    expect(sitemap).toContain(extra);
+    expect(sitemap).not.toContain(hidden);
+  });
+
+  it("uses the current profile avatar when no SEO photos have been saved yet", () => {
+    const avatar = "https://images.example.test/current-profile.png";
+    const images = getActiveSeoImages(mergeData({ profile: { avatarUrl: avatar }, seoImages: [] }));
+
+    expect(images.map((image) => image.src)).toEqual([avatar]);
+    expect(images[0]?.alt).toBe("Md. Nafim Muttaki — Developer & Designer");
   });
 
   it("accepts only Google verification filenames in the required format", () => {

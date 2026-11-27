@@ -18,6 +18,7 @@ import { AllFieldsEditor, RawJsonEditor } from "./AllFields";
 import type { SearchKind } from "./ListSearch";
 import { AdminCtx, EditorCard, FieldLabel, ListEditor, ObjectFields, type FieldDef } from "./fields";
 import { SeoIndexingEditor } from "./SeoIndexingEditor";
+import { SeoImagesEditor } from "./SeoImagesEditor";
 
 type Set = (fn: (d: SiteData) => SiteData) => void;
 interface EP {
@@ -428,6 +429,7 @@ export const EDITORS: EditorDef[] = [
   { id: "profile", label: "Profile", group: "Site", render: (p) => <ProfileEditor {...p} /> },
   { id: "tabs", label: "Tabs", group: "Site", render: (p) => <TabManager {...p} /> },
   { id: "theme", label: "Theme", group: "Site", render: (p) => <ThemeEditor {...p} /> },
+  { id: "seo-images", label: "SEO Images", group: "Site", render: (p) => <SeoImagesEditor {...p} /> },
   { id: "seo", label: "SEO & Identity", group: "Site", render: (p) => { const E = objectEditor("seo", "SEO & Identity", [
     { key: "fullName", label: "Full name", type: "text" },
     { key: "siteUrl", label: "Site URL", type: "url" },

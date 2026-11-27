@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, BookOpen, Code2, Eye, GraduationCap, Hammer, Heart, Star, Target, Users, type LucideIcon } from "lucide-react";
-import type { SiteData } from "@/lib/content";
+import { getActiveSeoImages, type SiteData } from "@/lib/content";
 import { Empty, ExtLink, Panel, SectionTitle, detectPlatform, handleFromUrl } from "./common";
 
 export function AboutSection({ data }: { data: SiteData }) {
   const a = data.about;
+  const extraPhotos = getActiveSeoImages(data).slice(1);
   return (
     <section className="space-y-4">
       <Panel className="hud-corners">
@@ -15,6 +16,27 @@ export function AboutSection({ data }: { data: SiteData }) {
           <blockquote className="mt-4 border-l-2 border-primary pl-4 font-mono text-sm text-primary">“{a.philosophy}”</blockquote>
         )}
       </Panel>
+      {extraPhotos.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="More photos of Md. Nafim Muttaki">
+          {extraPhotos.map((photo) => (
+            <figure key={photo.id} className="overflow-hidden border bg-surface">
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                title={photo.title}
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <figcaption className="px-3 py-2">
+                <span className="block truncate text-sm font-medium">{photo.title}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{photo.caption}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         {a.blocks.map((b) => (
           <Panel key={b.id} className={b.fullWidth ? "md:col-span-2" : ""}>

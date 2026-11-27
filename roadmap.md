@@ -15,4 +15,10 @@
 - [ ] Add admin-managed SEO metadata, structured data, and Google Search Console verification.
 - [x] Fix the three selected database and media access findings.
 
+## SEO photo manager
+
+- [x] Connect the existing image manager to `/admin` with upload, URL, metadata, visibility, primary, and delete controls.
+- [x] Render the selected photo and visible gallery; sync Person JSON-LD, social image tags, and image sitemap.
+- [x] Verify SEO photo rules with focused tests and inspect initial server-rendered HTML.
+
 Earlier social/Spotify and unrelated visual/favicon tasks are deferred outside the uploaded seven-Easter-egg scope to minimize credit use.

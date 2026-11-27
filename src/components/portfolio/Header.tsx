@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Mail, Moon, Sun } from "lucide-react";
-import type { SiteData } from "@/lib/content";
+import { getActiveSeoImages, type SiteData } from "@/lib/content";
 
 function initials(name: string) {
   return name
@@ -206,6 +206,7 @@ interface Props {
 
 export function Header({ data, mode, onToggleTheme, onContacts }: Props) {
   const p = data.profile;
+  const primaryPhoto = getActiveSeoImages(data)[0];
   const nick = (p.nickname || "").split("").join(" ");
 
   return (
@@ -232,10 +233,15 @@ export function Header({ data, mode, onToggleTheme, onContacts }: Props) {
 
       <div className="flex flex-col items-center gap-3 px-4 pb-7 text-center sm:px-8">
         <div id="avatar" role="button" tabIndex={0} aria-label="Profile avatar" className="relative -mt-16 shrink-0 cursor-pointer sm:-mt-20">
-          {p.avatarUrl ? (
+          {primaryPhoto?.src ? (
             <img
-              src={p.avatarUrl}
-              alt={p.name}
+              src={primaryPhoto.src}
+              alt={primaryPhoto.alt}
+              title={primaryPhoto.title}
+              width={primaryPhoto.width}
+              height={primaryPhoto.height}
+              loading="eager"
+              fetchPriority="high"
               className="h-24 w-24 rounded-full border-4 border-card object-cover shadow-lg sm:h-28 sm:w-28"
             />
           ) : (
