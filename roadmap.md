@@ -21,4 +21,11 @@
 - [x] Render the selected photo and visible gallery; sync Person JSON-LD, social image tags, and image sitemap.
 - [x] Verify SEO photo rules with focused tests and inspect initial server-rendered HTML.
 
+## Portfolio tools and audit
+
+- [ ] Add `/tools` hub and five client-side utility routes.
+- [ ] Improve homepage headings, internal links, metadata, sitemap, and robots behavior.
+- [ ] Add `/admin` page analysis and check Vercel image-upload flow.
+- [ ] Verify routes, tool interactions, admin analysis, and preview build.
+
 Earlier social/Spotify and unrelated visual/favicon tasks are deferred outside the uploaded seven-Easter-egg scope to minimize credit use.
