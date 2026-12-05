@@ -45,3 +45,4 @@ use the editor.
 - Public photo rendering, Person JSON-LD, social image metadata, and the image sitemap share `getActiveSeoImages()` so the selected visible photos stay consistent. Why: search previews and crawlers should see the same images visitors see.
 - Vercel (VERCEL) and Netlify (NETLIFY) builds switch nitro to their preset in vite.config.ts; Lovable builds ignore it. Why: owner also hosts externally.
 - Public root-level HTML verification files are served by exact-match handlers backed by `site_content`; unmatched HTML paths return 404. Why: Search Console verification must work without writable host filesystems or shadowing app routes.
+- Public portfolio sections use dedicated TanStack routes and share the existing `Portfolio` renderer; pathname state keeps deep links and section metadata crawlable without duplicating presentation. Why: each section needs a stable URL while preserving the shared profile layout.

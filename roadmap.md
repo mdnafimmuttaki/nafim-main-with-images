@@ -21,6 +21,13 @@
 - [x] Render the selected photo and visible gallery; sync Person JSON-LD, social image tags, and image sitemap.
 - [x] Verify SEO photo rules with focused tests and inspect initial server-rendered HTML.
 
+## Path-based portfolio sections
+
+- [ ] Replace hash/client-only tab state with public pathname routes while preserving the shared profile layout and pill styling.
+- [ ] Add legacy hash redirects, route-specific metadata, and Person schema on section pages.
+- [ ] Expand the image sitemap to public section URLs and admin-selected visible photos; disallow `/admin` to crawlers.
+- [ ] Verify direct route loads, navigation, SEO metadata, sitemap, and preview build.
+
 ## Portfolio tools and audit
 
 - [ ] Add `/tools` hub and five client-side utility routes.
