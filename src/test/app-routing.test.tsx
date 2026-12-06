@@ -14,4 +14,30 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches every public portfolio section by its pathname", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const paths = [
+      "/",
+      "/links",
+      "/social",
+      "/projects",
+      "/gaming",
+      "/now",
+      "/resources",
+      "/achievements",
+      "/skills",
+      "/timeline",
+      "/goals",
+      "/setup",
+      "/album",
+      "/tracks",
+      "/guestbook",
+      "/faq",
+    ];
+
+    for (const path of paths) {
+      expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+    }
+  });
 });
