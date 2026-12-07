@@ -42,7 +42,7 @@ use the editor.
 - Public guestbook reads are limited by row security to the newest 100 entries, matching the current display cap. Why: prevent unrestricted bulk reads without changing the visible guestbook.
 - Live CMS preview is the public `/` route in an iframe with `?preview=1`, fed drafts via same-origin `postMessage`. Why: isolates global hotkeys/effects from the editor.
 - Runtime theme colors are injected as CSS variables by `ThemeStyle`; components use only semantic tokens/utilities from `src/styles.css`.
-- Public photo rendering, Person JSON-LD, social image metadata, and the image sitemap share `getActiveSeoImages()` so the selected visible photos stay consistent. Why: search previews and crawlers should see the same images visitors see.
+- Public photo rendering, Person JSON-LD, social image metadata, and the image sitemap share `getActiveSeoImages()`; its first visible admin-selected image maps to `/md-nafim-muttaki.webp`, while other visible photos keep their saved URLs. Why: crawlers and visitors share one stable portrait URL without losing the admin-curated gallery.
 - Vercel (VERCEL) and Netlify (NETLIFY) builds switch nitro to their preset in vite.config.ts; Lovable builds ignore it. Why: owner also hosts externally.
 - Public root-level HTML verification files are served by exact-match handlers backed by `site_content`; unmatched HTML paths return 404. Why: Search Console verification must work without writable host filesystems or shadowing app routes.
 - Public portfolio sections use dedicated TanStack routes and share the existing `Portfolio` renderer; pathname state keeps deep links and section metadata crawlable without duplicating presentation. Why: each section needs a stable URL while preserving the shared profile layout.

@@ -35,4 +35,11 @@
 - [ ] Add `/admin` page analysis and check Vercel image-upload flow.
 - [ ] Verify routes, tool interactions, admin analysis, and preview build.
 
+## Google Images discovery and instant admin preview
+
+- [x] Serve the currently selected admin portrait at a descriptive public URL and use it in page markup, structured data, social metadata, and the image sitemap.
+- [x] Allow Googlebot-Image and preserve the private admin exclusion; confirm hosting headers do not block image indexing.
+- [x] Remove the admin preview debounce and send drafts immediately when the preview frame is ready.
+- [x] Verify the image sitemap, rendered page metadata, and focused rules.
+
 Earlier social/Spotify and unrelated visual/favicon tasks are deferred outside the uploaded seven-Easter-egg scope to minimize credit use.

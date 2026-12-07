@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { getPublicContent } from "@/lib/content.functions";
-import { createPersonJsonLd, getActiveSeoImages, mergeData, type SiteData } from "@/lib/content";
+import { createPersonJsonLd, getActiveSeoImages, mergeData, PRIMARY_PORTRAIT_URL, PUBLIC_SITE_ORIGIN, type SiteData } from "@/lib/content";
 import { useSiteContent } from "@/lib/use-site-content";
 import { Portfolio } from "@/components/portfolio/Portfolio";
 
@@ -10,13 +10,13 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => {
     const d = mergeData(loaderData?.data ?? {});
     const seo = d.seo;
-    const url = (seo.siteUrl || "https://nafim.vercel.app").replace(/\/$/, "");
+    const url = PUBLIC_SITE_ORIGIN;
     const name = seo.fullName || d.profile.name;
     const title = seo.metaTitle || seo.title || `${name} — Portfolio`;
     const description = seo.metaDescription || seo.description || d.profile.bio;
     const [first, ...rest] = name.split(" ");
     const primaryPhoto = getActiveSeoImages(d)[0];
-    const img = primaryPhoto?.src.startsWith("https://") ? primaryPhoto.src : "";
+    const img = primaryPhoto?.src.startsWith("https://") ? primaryPhoto.src : PRIMARY_PORTRAIT_URL;
     const person = createPersonJsonLd(d);
     const site = { "@context": "https://schema.org", "@type": "WebSite", name, alternateName: seo.alternateNames, url };
     const personJsonLd = JSON.stringify(person).replace(/</g, "\\u003c");
@@ -41,9 +41,13 @@ export const Route = createFileRoute("/")({
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
         ...(seo.googleSiteVerification ? [{ name: "google-site-verification", content: seo.googleSiteVerification }] : []),
-        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
+        ...(img ? [
+          { property: "og:image", content: img },
+          { property: "og:image:alt", content: "Md. Nafim Muttaki" },
+          { name: "twitter:image", content: img },
+        ] : []),
       ],
-      links: [{ rel: "canonical", href: url + "/" }],
+      links: [{ rel: "canonical", href: `${url}/` }],
       scripts: [{ type: "application/ld+json", children: personJsonLd }, { type: "application/ld+json", children: siteJsonLd }],
     };
   },

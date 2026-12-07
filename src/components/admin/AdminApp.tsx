@@ -165,8 +165,7 @@ function Cms({ token, onLogout }: { token: string; onLogout: () => void }) {
     iframeRef.current?.contentWindow?.postMessage({ type: "hud-preview", data: draft }, window.location.origin);
   }, [draft]);
   useEffect(() => {
-    const t = setTimeout(postDraft, 200);
-    return () => clearTimeout(t);
+    postDraft();
   }, [postDraft]);
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -383,7 +382,7 @@ function Cms({ token, onLogout }: { token: string; onLogout: () => void }) {
                 <span className="hud-label">live preview · unsaved draft</span>
                 <span className="hud-label">{h.undoCount}/50 history</span>
               </div>
-              <iframe ref={iframeRef} src="/?preview=1" title="Live preview" className="h-[calc(100%-28px)] w-full" />
+              <iframe ref={iframeRef} src="/?preview=1" title="Live preview" className="h-[calc(100%-28px)] w-full" onLoad={postDraft} />
             </div>
           )}
         </div>

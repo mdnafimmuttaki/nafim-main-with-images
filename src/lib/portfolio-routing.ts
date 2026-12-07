@@ -1,4 +1,4 @@
-import { createPersonJsonLd, getActiveSeoImages, mergeData, TAB_IDS, type SiteData, type TabId } from "@/lib/content";
+import { createPersonJsonLd, getActiveSeoImages, mergeData, PUBLIC_SITE_ORIGIN, TAB_IDS, type SiteData, type TabId } from "@/lib/content";
 
 export const PORTFOLIO_PATHS = {
   about: "/",
@@ -94,10 +94,11 @@ export function tabFromLegacyHash(hash: string): TabId | undefined {
 export function portfolioSectionHead(loaderData: { data?: unknown } | undefined, id: Exclude<TabId, "about">) {
   const data: SiteData = mergeData(loaderData?.data ?? {});
   const path = PORTFOLIO_PATHS[id];
-  const baseUrl = (data.seo.siteUrl || "https://nafim.vercel.app").replace(/\/$/, "");
+  const baseUrl = PUBLIC_SITE_ORIGIN;
   const url = `${baseUrl}${path}`;
   const { title, description } = SECTION_SEO[id];
-  const image = getActiveSeoImages(data)[0]?.src;
+  const primaryPhoto = getActiveSeoImages(data)[0];
+  const image = primaryPhoto?.src;
   const personJsonLd = JSON.stringify(createPersonJsonLd(data)).replace(/</g, "\\u003c");
 
   return {
@@ -114,7 +115,11 @@ export function portfolioSectionHead(loaderData: { data?: unknown } | undefined,
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
       ...(image?.startsWith("https://")
-        ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }]
+        ? [
+            { property: "og:image", content: image },
+            { property: "og:image:alt", content: "Md. Nafim Muttaki" },
+            { name: "twitter:image", content: image },
+          ]
         : []),
     ],
     links: [{ rel: "canonical", href: url }],

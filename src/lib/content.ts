@@ -230,6 +230,9 @@ export interface SeoImage {
   isPrimary: boolean;
   visible: boolean;
 }
+
+export const PUBLIC_SITE_ORIGIN = "https://nafim.vercel.app";
+export const PRIMARY_PORTRAIT_URL = `${PUBLIC_SITE_ORIGIN}/md-nafim-muttaki.webp`;
 export interface Track {
   id: string;
   title: string;
@@ -714,8 +717,8 @@ export function getPrimarySeoImage(data: SiteData): SeoImage | undefined {
 export function getActiveSeoImages(data: SiteData): SeoImage[] {
   const visibleImages = getPublicSeoImages(data);
   const primary = visibleImages.find((image) => image.isPrimary);
-  if (primary) return [primary, ...visibleImages.filter((image) => image.id !== primary.id)];
-  if (visibleImages.length > 0) return visibleImages;
+  if (primary) return withCanonicalPortrait([primary, ...visibleImages.filter((image) => image.id !== primary.id)]);
+  if (visibleImages.length > 0) return withCanonicalPortrait(visibleImages);
 
   const fallbackSrc = [data.profile.avatarUrl, data.seo.ogImage].find(isHttpUrl);
   if (!fallbackSrc) return [];
@@ -732,6 +735,24 @@ export function getActiveSeoImages(data: SiteData): SeoImage[] {
     isPrimary: true,
     visible: true,
   }];
+}
+
+function withCanonicalPortrait(images: SeoImage[]): SeoImage[] {
+  const [primary, ...remaining] = images;
+  if (!primary) return images;
+  return [
+    {
+      ...primary,
+      src: PRIMARY_PORTRAIT_URL,
+      alt: "Md. Nafim Muttaki",
+      title: "Md. Nafim Muttaki",
+      caption: "Md. Nafim Muttaki",
+      filename: "md-nafim-muttaki.webp",
+      width: 760,
+      height: 760,
+    },
+    ...remaining,
+  ];
 }
 
 export function isGoogleVerificationFilename(fileName: string) {
@@ -756,7 +777,7 @@ export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
   const { seo } = data;
   const name = "Md. Nafim Muttaki";
   const alternateName = ["naphium", "n a f i m"];
-  const url = textValue(seo.siteUrl) || textValue(data.profile.siteUrl);
+  const url = PUBLIC_SITE_ORIGIN;
   const sameAs = [...new Set([
     ...data.links.map((link) => link.url),
     ...seo.sameAs,
@@ -765,7 +786,15 @@ export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
   const address: Record<string, string> = { "@type": "PostalAddress" };
   if (seo.locality) address["addressLocality"] = seo.locality;
   if (seo.country) address["addressCountry"] = seo.country;
-  const imageUrls = getActiveSeoImages(data).map((photo) => photo.src);
+  const imageObjects = getActiveSeoImages(data).map((photo, index) => ({
+    "@type": "ImageObject",
+    "@id": index === 0 ? `${PRIMARY_PORTRAIT_URL}#primaryimage` : `${photo.src}#image-${index + 1}`,
+    url: photo.src,
+    contentUrl: photo.src,
+    width: photo.width,
+    height: photo.height,
+    caption: index === 0 ? "Md. Nafim Muttaki" : photo.caption,
+  }));
   const knowsAbout = [...new Set([
     ...seo.keywords,
     ...seo.knowsAbout,
@@ -782,7 +811,7 @@ export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
     alternateName,
     url,
     description: seo.metaDescription,
-    image: imageUrls,
+    image: imageObjects,
     ...(email ? { email: `mailto:${email}` } : {}),
     ...(seo.jobTitle ? { jobTitle: seo.jobTitle } : {}),
     ...(seo.affiliation ? { affiliation: { "@type": "Organization", name: seo.affiliation } } : {}),
@@ -805,7 +834,7 @@ export function createPersonJsonLd(data: SiteData): Record<string, unknown> {
     "@type": "Person",
     name,
     alternateName,
-    image: imageUrls,
+    image: imageObjects,
   } : person;
 }
 

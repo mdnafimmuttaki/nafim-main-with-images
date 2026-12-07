@@ -111,6 +111,19 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <noscript>
+          <main>
+            <h1>Md. Nafim Muttaki</h1>
+            <img
+              src="/md-nafim-muttaki.webp"
+              alt="Md. Nafim Muttaki"
+              title="Md. Nafim Muttaki"
+              width="760"
+              height="760"
+              fetchPriority="high"
+            />
+          </main>
+        </noscript>
         {children}
         <Scripts />
       </body>

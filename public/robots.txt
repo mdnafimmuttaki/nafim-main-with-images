@@ -2,6 +2,10 @@ User-agent: Googlebot
 Allow: /
 Disallow: /admin
 
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /admin
+
 User-agent: Bingbot
 Allow: /
 Disallow: /admin

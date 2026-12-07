@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPersonJsonLd, getActiveSeoImages, isGoogleVerificationFilename, isJsonLdOverrideValid, mergeData, TAB_IDS } from "@/lib/content";
+import { createPersonJsonLd, getActiveSeoImages, isGoogleVerificationFilename, isJsonLdOverrideValid, mergeData, PRIMARY_PORTRAIT_URL, PUBLIC_SITE_ORIGIN, TAB_IDS } from "@/lib/content";
 import { signToken, verifyToken, passwordMatches } from "@/lib/admin-token";
 import { pushHistory, undoHistory, redoHistory, HISTORY_LIMIT, type HistoryState } from "@/hooks/use-history-state";
 import { buildImageSitemap } from "@/lib/sitemap";
@@ -77,9 +77,30 @@ describe("mergeData", () => {
 
     expect(schema["name"]).toBe("Md. Nafim Muttaki");
     expect(schema["alternateName"]).toEqual(["naphium", "n a f i m"]);
-    expect(schema["image"]).toEqual([primary, extra]);
+    expect(schema["url"]).toBe(PUBLIC_SITE_ORIGIN);
+    expect(schema["image"]).toEqual([
+      {
+        "@type": "ImageObject",
+        "@id": `${PRIMARY_PORTRAIT_URL}#primaryimage`,
+        url: PRIMARY_PORTRAIT_URL,
+        contentUrl: PRIMARY_PORTRAIT_URL,
+        width: 760,
+        height: 760,
+        caption: "Md. Nafim Muttaki",
+      },
+      {
+        "@type": "ImageObject",
+        "@id": `${extra}#image-2`,
+        url: extra,
+        contentUrl: extra,
+        width: 1200,
+        height: 1200,
+        caption: "Second portrait",
+      },
+    ]);
     expect((sitemap.match(/<image:image>/g) ?? [])).toHaveLength(2);
-    expect(sitemap).toContain(primary);
+    expect(sitemap).toContain(PRIMARY_PORTRAIT_URL);
+    expect(sitemap).not.toContain(primary);
     expect(sitemap).toContain(extra);
     expect(sitemap).not.toContain(hidden);
   });
