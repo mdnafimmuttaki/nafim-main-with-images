@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPersonJsonLd, getActiveSeoImages, isGoogleVerificationFilename, isJsonLdOverrideValid, mergeData, PRIMARY_PORTRAIT_URL, PUBLIC_SITE_ORIGIN, TAB_IDS } from "@/lib/content";
+import { createPersonJsonLd, getActiveSeoImages, getPublicAlbumImages, isGoogleVerificationFilename, isJsonLdOverrideValid, mergeData, PRIMARY_PORTRAIT_URL, PUBLIC_SITE_ORIGIN, TAB_IDS } from "@/lib/content";
 import { signToken, verifyToken, passwordMatches } from "@/lib/admin-token";
 import { pushHistory, undoHistory, redoHistory, HISTORY_LIMIT, type HistoryState } from "@/hooks/use-history-state";
 import { buildImageSitemap } from "@/lib/sitemap";
@@ -111,6 +111,27 @@ describe("mergeData", () => {
 
     expect(images.map((image) => image.src)).toEqual([avatar]);
     expect(images[0]?.alt).toBe("Md. Nafim Muttaki — Developer & Designer");
+  });
+
+  it("includes admin-managed album photos in page-specific image sitemap entries", () => {
+    const data = mergeData({
+      album: [
+        { id: "album-1", title: "Sylhet hills", image: "/media/sylhet.webp", kind: "photo", hue: 120, caption: "A view across the green hills" },
+      ],
+    });
+    const photos = getPublicAlbumImages(data);
+    const sitemap = buildImageSitemap(
+      PUBLIC_SITE_ORIGIN,
+      [],
+      ["/", "/album"],
+      { "/album": photos.map(({ src, title, caption }) => ({ src, title, caption })) },
+    );
+
+    expect(photos[0]?.src).toBe(`${PUBLIC_SITE_ORIGIN}/media/sylhet.webp`);
+    expect(photos[0]?.alt).toBe("Sylhet hills — A view across the green hills");
+    expect(sitemap).toContain(`<url><loc>${PUBLIC_SITE_ORIGIN}/album</loc><image:image>`);
+    expect(sitemap).toContain("/media/sylhet.webp");
+    expect(sitemap).not.toContain(`<loc>${PUBLIC_SITE_ORIGIN}/</loc><image:image>`);
   });
 
   it("accepts only Google verification filenames in the required format", () => {

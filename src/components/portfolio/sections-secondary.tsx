@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { Award, BadgeCheck, Trophy } from "lucide-react";
 import type { SiteData } from "@/lib/content";
+import { getPublicAlbumImages } from "@/lib/content";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Empty, ExtLink, Panel, Progress, SectionTitle, detectPlatform } from "./common";
 
@@ -200,6 +201,8 @@ export function SetupSection({ data }: { data: SiteData }) {
 export function AlbumSection({ data }: { data: SiteData }) {
   const [open, setOpen] = useState<string | null>(null);
   const item = data.album.find((a) => a.id === open);
+  const images = new Map(getPublicAlbumImages(data).map((photo) => [photo.id, photo]));
+  const openImage = item ? images.get(item.id) : undefined;
   return (
     <section>
       <SectionTitle code="13 // ALBUM" title="Gallery" />
@@ -207,10 +210,11 @@ export function AlbumSection({ data }: { data: SiteData }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {data.album.map((a) => {
           const hue = { "--hue": a.hue } as CSSProperties;
+          const photo = images.get(a.id);
           return (
             <button key={a.id} onClick={() => setOpen(a.id)} className="hud-card group overflow-hidden text-left" style={hue}>
-              {a.image ? (
-                <img src={a.image} alt={a.title} loading="lazy" className="aspect-square w-full object-cover transition-transform group-hover:scale-[1.03]" />
+              {photo ? (
+                <img src={photo.src} alt={photo.alt} title={photo.title} width={photo.width} height={photo.height} loading="lazy" className="aspect-square w-full object-cover transition-transform group-hover:scale-[1.03]" />
               ) : (
                 <div
                   className="hud-gridbg flex aspect-square items-center justify-center font-mono text-xs"
@@ -235,7 +239,7 @@ export function AlbumSection({ data }: { data: SiteData }) {
       {item && (
         <div className="fixed inset-0 z-[75] flex items-center justify-center bg-background/90 p-4" onClick={() => setOpen(null)}>
           <div className="hud-card hud-corners max-w-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            {item.image && <img src={item.image} alt={item.title} className="max-h-[70vh] w-full object-contain" />}
+            {openImage && <img src={openImage.src} alt={openImage.alt} title={openImage.title} width={openImage.width} height={openImage.height} loading="lazy" className="max-h-[70vh] w-full object-contain" />}
             <div className="p-4">
               <h3 className="font-semibold">{item.title}</h3>
               <p className="text-sm text-muted-foreground">{item.caption}</p>

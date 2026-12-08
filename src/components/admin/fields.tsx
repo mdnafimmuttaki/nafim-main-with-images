@@ -16,7 +16,8 @@ import { ListSearch, type SearchKind } from "./ListSearch";
 export const AdminCtx = createContext<{ token: string }>({ token: "" });
 
 export type FieldDef =
-  | { key: string; label: string; type: "text" | "url" | "textarea" | "number" | "image" | "audio" | "switch" | "tags" | "numbers" | "strings" | "color" | "code" | "favicon"; full?: boolean; placeholder?: string }
+  | { key: string; label: string; type: "text" | "url" | "textarea" | "number" | "audio" | "switch" | "tags" | "numbers" | "strings" | "color" | "code" | "favicon"; full?: boolean; placeholder?: string }
+  | { key: string; label: string; type: "image"; full?: boolean; filenameKey?: string }
   | { key: string; label: string; type: "select"; options: string[]; full?: boolean }
   | { key: string; label: string; type: "slider"; min: number; max: number; step?: number; full?: boolean }
   | { key: string; label: string; type: "list"; fields: FieldDef[]; newItem: () => any; titleKey?: string; full?: true; search?: SearchKind };
@@ -27,7 +28,7 @@ export function FieldLabel({ children }: { children: ReactNode }) {
 
 const MAX_MB = 25;
 
-export function ImageField({ value, onChange, accept = "image/*" }: { value: string; onChange: (v: string) => void; accept?: string }) {
+export function ImageField({ value, onChange, accept = "image/*", uploadName }: { value: string; onChange: (v: string) => void; accept?: string; uploadName?: string }) {
   const { token } = useContext(AdminCtx);
   const ticket = useServerFn(createUpload);
   const makeMediaLink = useServerFn(createMediaLink);
@@ -43,7 +44,10 @@ export function ImageField({ value, onChange, accept = "image/*" }: { value: str
     setBusy(true);
     try {
       const type = f.type || (isAudio ? "audio/mpeg" : "image/png");
-      const { path } = await ticket({ data: { token, name: f.name, type } });
+      const extension = f.name.match(/\.([a-z0-9]{2,8})$/i)?.[1]?.toLowerCase() || (type.split("/")[1] || "webp").replace("jpeg", "jpg").split("+")[0] || "webp";
+      const slug = uploadName?.trim().replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const name = slug ? `${slug}.${extension}` : f.name;
+      const { path } = await ticket({ data: { token, name, type } });
       const bucket = supabase.storage.from("media");
       const up = await bucket.upload(path, f, { contentType: type, upsert: false });
       if (up.error) throw new Error(up.error.message || "Upload failed");
@@ -254,7 +258,13 @@ export function ObjectFields({ value, onChange, fields }: { value: any; onChange
       {fields.map((f) => (
         <div key={f.key} className={f.full || ["textarea", "code", "list", "strings"].includes(f.type) ? "sm:col-span-2" : ""}>
           <FieldLabel>{f.label}</FieldLabel>
-          {f.type === "favicon" ? (
+          {f.type === "image" && f.filenameKey ? (
+            <ImageField
+              value={value?.[f.key] ?? ""}
+              onChange={(v) => onChange({ ...value, [f.key]: v })}
+              uploadName={String(value?.[f.filenameKey] ?? "").trim() || `md-nafim-muttaki-${String(value?.title ?? "photo").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "photo"}`}
+            />
+          ) : f.type === "favicon" ? (
             <FaviconField value={value?.favicon ?? ""} pageUrl={value?.url ?? ""} onChange={(v) => onChange({ ...value, favicon: v })} />
           ) : (
             <FieldInput def={f} value={value?.[f.key]} onChange={(v) => onChange({ ...value, [f.key]: v })} />

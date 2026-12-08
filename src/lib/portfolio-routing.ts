@@ -1,4 +1,4 @@
-import { createPersonJsonLd, getActiveSeoImages, mergeData, PUBLIC_SITE_ORIGIN, TAB_IDS, type SiteData, type TabId } from "@/lib/content";
+import { createPersonJsonLd, getActiveSeoImages, getPublicAlbumImages, mergeData, PUBLIC_SITE_ORIGIN, TAB_IDS, type SiteData, type TabId } from "@/lib/content";
 
 export const PORTFOLIO_PATHS = {
   about: "/",
@@ -97,9 +97,32 @@ export function portfolioSectionHead(loaderData: { data?: unknown } | undefined,
   const baseUrl = PUBLIC_SITE_ORIGIN;
   const url = `${baseUrl}${path}`;
   const { title, description } = SECTION_SEO[id];
-  const primaryPhoto = getActiveSeoImages(data)[0];
+  const albumPhotos = id === "album" ? getPublicAlbumImages(data) : [];
+  const primaryPhoto = albumPhotos[0] ?? getActiveSeoImages(data)[0];
   const image = primaryPhoto?.src;
   const personJsonLd = JSON.stringify(createPersonJsonLd(data)).replace(/</g, "\\u003c");
+  const scripts = [{ type: "application/ld+json", children: personJsonLd }];
+  if (id === "album") {
+    scripts.push({
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        name: "Md. Nafim Muttaki — Album",
+        url,
+        creator: { "@type": "Person", name: "Md. Nafim Muttaki" },
+        image: albumPhotos.map((photo, index) => ({
+          "@type": "ImageObject",
+          "@id": `${url}#image-${index + 1}`,
+          name: photo.title,
+          contentUrl: photo.src,
+          width: photo.width,
+          height: photo.height,
+          caption: photo.caption,
+        })),
+      }).replace(/</g, "\\u003c"),
+    });
+  }
 
   return {
     meta: [
@@ -117,12 +140,12 @@ export function portfolioSectionHead(loaderData: { data?: unknown } | undefined,
       ...(image?.startsWith("https://")
         ? [
             { property: "og:image", content: image },
-            { property: "og:image:alt", content: "Md. Nafim Muttaki" },
+            { property: "og:image:alt", content: primaryPhoto?.alt || "Md. Nafim Muttaki" },
             { name: "twitter:image", content: image },
           ]
         : []),
     ],
     links: [{ rel: "canonical", href: url }],
-    scripts: [{ type: "application/ld+json", children: personJsonLd }],
+    scripts,
   };
 }

@@ -667,11 +667,12 @@ export const EDITORS: EditorDef[] = [
     render: (p) => {
       const E = listEditor("album", "Album", [
         { key: "title", label: "Title", type: "text" },
+        { key: "filename", label: "SEO filename for uploads", type: "text", full: true, placeholder: "md-nafim-muttaki-place-or-subject" },
         { key: "kind", label: "Kind", type: "select", options: ["photo", "sketch", "vector"] },
         { key: "hue", label: "Accent hue", type: "slider", min: 0, max: 360, full: true },
-        { key: "image", label: "Image", type: "image", full: true },
+        { key: "image", label: "Image", type: "image", full: true, filenameKey: "filename" },
         { key: "caption", label: "Caption", type: "text", full: true },
-      ], () => ({ id: uid("alb"), title: "New piece", image: "", kind: "photo", hue: 120, caption: "" }));
+      ], () => ({ id: uid("alb"), title: "New piece", filename: "", image: "", kind: "photo", hue: 120, caption: "" }));
       return <E {...p} />;
     },
   },

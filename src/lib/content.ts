@@ -216,6 +216,16 @@ export interface AlbumItem {
   kind: "photo" | "sketch" | "vector";
   hue: number;
   caption: string;
+  filename?: string;
+}
+export interface PublicAlbumImage {
+  id: string;
+  src: string;
+  title: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
 }
 export interface SeoImage {
   id: string;
@@ -710,6 +720,24 @@ export function getPublicSeoImages(data: SiteData): SeoImage[] {
   return data.seoImages.filter((image) => image.visible && isHttpUrl(image.src));
 }
 
+export function getPublicAlbumImages(data: SiteData): PublicAlbumImage[] {
+  return data.album.flatMap((item) => {
+    const src = publicImageUrl(item.image);
+    if (!src) return [];
+    const title = textValue(item.title) || "Md. Nafim Muttaki photo";
+    const caption = textValue(item.caption) || title;
+    return [{
+      id: item.id,
+      src,
+      title,
+      alt: caption === title ? title : `${title} — ${caption}`,
+      caption,
+      width: 1200,
+      height: 1200,
+    }];
+  });
+}
+
 export function getPrimarySeoImage(data: SiteData): SeoImage | undefined {
   return getPublicSeoImages(data).find((image) => image.isPrimary);
 }
@@ -844,6 +872,16 @@ function isHttpUrl(value: string) {
     return url.protocol === "https:" || url.protocol === "http:";
   } catch {
     return false;
+  }
+}
+
+function publicImageUrl(value: string) {
+  try {
+    const url = new URL(value.trim(), PUBLIC_SITE_ORIGIN);
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password) return "";
+    return url.href;
+  } catch {
+    return "";
   }
 }
 

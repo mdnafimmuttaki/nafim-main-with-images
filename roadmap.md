@@ -20,6 +20,7 @@
 - [x] Connect the existing image manager to `/admin` with upload, URL, metadata, visibility, primary, and delete controls.
 - [x] Render the selected photo and visible gallery; sync Person JSON-LD, social image tags, and image sitemap.
 - [x] Verify SEO photo rules with focused tests and inspect initial server-rendered HTML.
+- [x] Add Album editor upload filenames, descriptive image markup, album gallery schema/social preview, and `/album` image sitemap entries.
 
 ## Path-based portfolio sections
 

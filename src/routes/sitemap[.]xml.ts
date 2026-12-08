@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 import type { Database } from "@/integrations/supabase/types";
-import { getActiveSeoImages, mergeData } from "@/lib/content";
+import { getActiveSeoImages, getPublicAlbumImages, mergeData } from "@/lib/content";
 import { PORTFOLIO_PATHS } from "@/lib/portfolio-routing";
 import { buildImageSitemap } from "@/lib/sitemap";
 
@@ -30,10 +30,12 @@ export const Route = createFileRoute("/sitemap.xml")({
           const { data: row, error } = await client.from("site_content").select("data").eq("id", "main").maybeSingle();
           if (error) throw error;
           const site = mergeData(row?.data ?? {});
+          const albumImages = getPublicAlbumImages(site).map(({ src, title, caption }) => ({ src, title, caption }));
           const xml = buildImageSitemap(
             site.seo.siteUrl || "https://nafim.vercel.app",
             getActiveSeoImages(site),
             Object.values(PORTFOLIO_PATHS),
+            { [PORTFOLIO_PATHS.album]: albumImages },
           );
           return new Response(xml, {
             headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "no-store" },
