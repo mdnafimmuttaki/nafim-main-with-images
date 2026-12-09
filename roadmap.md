@@ -43,4 +43,13 @@
 - [x] Remove the admin preview debounce and send drafts immediately when the preview frame is ready.
 - [x] Verify the image sitemap, rendered page metadata, and focused rules.
 
+## Search discovery integrations
+
+- [ ] Add a validated IndexNow notification after successful admin publishing.
+- [ ] Add an RSS feed with project, timeline, and album entries.
+- [ ] Add WebSite and ProfilePage structured data alongside Person schema.
+- [ ] Include every public album photo in page schema and its image sitemap.
+- [ ] Verify public profile links and use them in identity structured data.
+- [ ] Audit existing video embeds/media for crawlable search metadata.
+
 Earlier social/Spotify and unrelated visual/favicon tasks are deferred outside the uploaded seven-Easter-egg scope to minimize credit use.
